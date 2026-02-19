@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Freedoom Mobile</title>
+    <script src="https://js-dos.com/v7/build/releases/latest/js-dos.js"></script>
+    <style>
+        body { margin: 0; background: #000; color: white; font-family: sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+        #launcher { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; }
+        .btn-launch { padding: 20px; width: 80%; background: #444; color: white; border: none; border-radius: 8px; font-size: 1.2rem; }
+        #dos-container { display: none; flex: 1; width: 100%; background: #000; }
+        .controls { 
+            display: none; height: 40vh; background: #111; 
+            grid-template-areas: ". up ." "left fire right" ". down .";
+            justify-items: center; align-items: center; padding: 10px;
+        }
+        .key { width: 70px; height: 70px; background: #333; border-radius: 50%; display: flex; justify-content: center; align-items: center; user-select: none; touch-action: manipulation; }
+        #key-fire { grid-area: fire; background: #a00; width: 90px; height: 90px; }
+        #key-up { grid-area: up; } #key-down { grid-area: down; } #key-left { grid-area: left; } #key-right { grid-area: right; }
+    </style>
+</head>
+<body>
+
+    <div id="launcher">
+        <h2>FREEDOOM</h2>
+        <button class="btn-launch" onclick="boot('freedoom1.wad')">PHASE 1</button>
+        <button class="btn-launch" onclick="boot('freedoom2.wad')">PHASE 2</button>
+    </div>
+
+    <div id="dos-container"></div>
+
+    <div class="controls" id="ui">
+        <div class="key" id="key-up">▲</div>
+        <div class="key" id="key-left">◀</div>
+        <div class="key" id="key-fire">FIRE</div>
+        <div class="key" id="key-right">▶</div>
+        <div class="key" id="key-down">▼</div>
+    </div>
+
+    <script>
+        function boot(wad) {
+            document.getElementById('launcher').style.display = 'none';
+            document.getElementById('dos-container').style.display = 'block';
+            document.getElementById('ui').style.display = 'grid';
+
+            Dos(document.getElementById("dos-container")).then((runtime) => {
+                // Command to run the selected Freedoom WAD
+                runtime.run("game.zip", ["DOOM.EXE", "-iwad", wad]);
+
+                const bind = (id, code) => {
+                    const el = document.getElementById(id);
+                    el.addEventListener("touchstart", (e) => { e.preventDefault(); runtime.simulateKeyEvent(code, true); });
+                    el.addEventListener("touchend", (e) => { e.preventDefault(); runtime.simulateKeyEvent(code, false); });
+                };
+
+                bind("key-up", 38); bind("key-down", 40);
+                bind("key-left", 37); bind("key-right", 39);
+                bind("key-fire", 17); // Ctrl Key
+            });
+        }
+    </script>
+</body>
+</html>
